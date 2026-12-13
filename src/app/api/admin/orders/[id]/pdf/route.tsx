@@ -1,6 +1,7 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 import { getOwner } from "@/lib/auth";
 import { getOrderWithMembers } from "@/lib/orders";
+import { pdfFileName } from "@/lib/pdf/filename";
 import { OrderPdf } from "@/lib/pdf/order-pdf";
 import { imageUrl } from "@/lib/storage/shared";
 
@@ -21,8 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     <OrderPdf order={order} members={members} designs={{ front: jpg(order.design_front), back: jpg(order.design_back) }} />,
   );
 
-  const safeTeam = order.team_name.replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "order";
-  const filename = `${order.order_number}-${safeTeam}.pdf`;
+  const filename = pdfFileName(order);
   const download = new URL(request.url).searchParams.has("download");
 
   return new Response(new Uint8Array(pdf), {

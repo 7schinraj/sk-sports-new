@@ -5,6 +5,9 @@ import type { OrderPlayerRow, OrderRow, OrderStatus } from "@/lib/database.types
 import { formatDateTime } from "@/lib/format";
 import { duplicateNumbers, groupBySleeve, sizeSleeveMatrix } from "@/lib/order-summary";
 import { formatPhone } from "@/lib/utils";
+import { PDF_FONT, registerPdfFonts } from "./fonts";
+
+registerPdfFonts();
 
 /*
  * A4 portrait production sheet.
@@ -13,7 +16,8 @@ import { formatPhone } from "@/lib/utils";
  *   3. One continuous, fully bordered member table: Full hand rows, then Half hand rows,
  *      sizes small → large. Headings repeat on every page.
  *   4. Size summary at the end.
- * One spacing scale (4 / 8 / 16 / 24 pt), white tables, built-in Helvetica (no font files).
+ * One spacing scale (4 / 8 / 16 / 24 pt), white tables. Noto Sans font chain + colour emoji (see fonts.ts),
+ * so names print exactly as typed: Tamil, symbols and emojis included.
  */
 
 const SPACE = { xs: 4, sm: 8, md: 16, lg: 24 };
@@ -46,15 +50,15 @@ const COL = { no: 32, name: 166, number: 58, size: 46, desc: 171, done: 42 }; //
 const cellLine = { borderRightWidth: 0.6, borderRightColor: C.line };
 
 const s = StyleSheet.create({
-  page: { paddingTop: 40, paddingBottom: 60, paddingHorizontal: PAGE_X, fontFamily: "Helvetica", fontSize: 9.5, color: C.ink, backgroundColor: "#FFFFFF" },
+  page: { paddingTop: 40, paddingBottom: 60, paddingHorizontal: PAGE_X, fontFamily: PDF_FONT, fontSize: 9.5, color: C.ink, backgroundColor: "#FFFFFF" },
 
   // Header
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: SPACE.lg },
   brand: { flexDirection: "row", alignItems: "center" },
-  brandName: { fontFamily: "Helvetica-Bold", fontSize: 13, letterSpacing: -0.2, marginLeft: 10 },
+  brandName: { fontWeight: 700, fontSize: 13, letterSpacing: -0.2, marginLeft: 10 },
   brandSub: { fontSize: 8, color: C.muted, marginLeft: 10, marginTop: 2 },
   orderLabel: { fontSize: 7, color: C.muted, textTransform: "uppercase", letterSpacing: 0.6, textAlign: "right" },
-  orderNo: { fontFamily: "Helvetica-Bold", fontSize: 15, color: C.orange, textAlign: "right", marginTop: 2, letterSpacing: -0.2 },
+  orderNo: { fontWeight: 700, fontSize: 15, color: C.orange, textAlign: "right", marginTop: 2, letterSpacing: -0.2 },
 
   // KPI cards
   kpis: { flexDirection: "row", marginBottom: SPACE.sm },
@@ -62,8 +66,8 @@ const s = StyleSheet.create({
   kpiGap: { marginLeft: SPACE.sm },
   kpiAccent: { borderColor: C.orangeLine, backgroundColor: C.orangeSoft },
   kpiLabel: { fontSize: 7, color: C.muted, textTransform: "uppercase", letterSpacing: 0.6, marginBottom: 5 },
-  kpiValue: { fontFamily: "Helvetica-Bold", fontSize: 11 },
-  kpiBig: { fontFamily: "Helvetica-Bold", fontSize: 18, color: C.orangeDark, lineHeight: 1 },
+  kpiValue: { fontWeight: 700, fontSize: 11 },
+  kpiBig: { fontWeight: 700, fontSize: 18, color: C.orangeDark, lineHeight: 1 },
   kpiSub: { fontSize: 8, color: C.muted, marginTop: 3 },
   statusRow: { flexDirection: "row", alignItems: "center" },
   dot: { width: 6, height: 6, borderRadius: 3, marginRight: 5 },
@@ -73,7 +77,7 @@ const s = StyleSheet.create({
   infoText: { flex: 1, fontSize: 9, lineHeight: 1.4 },
 
   // Section title
-  sectionTitle: { fontFamily: "Helvetica-Bold", fontSize: 11, marginTop: SPACE.md, marginBottom: SPACE.sm },
+  sectionTitle: { fontWeight: 700, fontSize: 11, marginTop: SPACE.md, marginBottom: SPACE.sm },
 
   // Bordered table rows (each row draws its own left/right/bottom so page breaks stay framed)
   head: { flexDirection: "row", borderWidth: 0.8, borderColor: C.frame, borderBottomWidth: 1 },
@@ -87,13 +91,13 @@ const s = StyleSheet.create({
     borderRightColor: C.frame,
     borderBottomColor: C.line,
   },
-  th: { fontFamily: "Helvetica-Bold", fontSize: 7.5, color: C.ink, textTransform: "uppercase", letterSpacing: 0.4, paddingVertical: 7, paddingHorizontal: 7 },
+  th: { fontWeight: 700, fontSize: 7.5, color: C.ink, textTransform: "uppercase", letterSpacing: 0.4, paddingVertical: 7, paddingHorizontal: 7 },
   td: { paddingVertical: 6.5, paddingHorizontal: 7, justifyContent: "center" },
   right: { textAlign: "right" },
   center: { textAlign: "center" },
-  bold: { fontFamily: "Helvetica-Bold" },
+  bold: { fontWeight: 700 },
   group: { justifyContent: "space-between", alignItems: "center", paddingVertical: 6, paddingHorizontal: 8 },
-  groupTitle: { fontFamily: "Helvetica-Bold", fontSize: 9, color: C.orangeDark, textTransform: "uppercase", letterSpacing: 0.6 },
+  groupTitle: { fontWeight: 700, fontSize: 9, color: C.orangeDark, textTransform: "uppercase", letterSpacing: 0.6 },
   groupMeta: { fontSize: 8, color: C.muted },
   box: { width: 9, height: 9, borderWidth: 0.8, borderColor: C.frame, borderRadius: 1.5 },
 
@@ -234,7 +238,7 @@ export function OrderPdf({ order, members, designs }: { order: OrderRow; members
                     <View style={[s.td, cellLine, { width: COL.number }]}>
                       <Text style={[s.center, s.bold, { fontSize: 10.5 }]}>
                         {m.jersey_number}
-                        {dupes.has(m.jersey_number) ? <Text style={{ fontFamily: "Helvetica", fontSize: 6.5, color: C.muted }}> (dup)</Text> : null}
+                        {dupes.has(m.jersey_number) ? <Text style={{ fontWeight: 400, fontSize: 6.5, color: C.muted }}> (dup)</Text> : null}
                       </Text>
                     </View>
                     <View style={[s.td, cellLine, { width: COL.size }]}>

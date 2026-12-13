@@ -13,6 +13,10 @@
     "db:samples": "node --env-file=.env.local scripts/db/sample-orders.mjs"
   },
   "dependencies": {
+    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/noto-sans-symbols": "^5.3.1",
+    "@fontsource/noto-sans-symbols-2": "^5.3.1",
+    "@fontsource/noto-sans-tamil": "^5.3.1",
     "@react-pdf/renderer": "^4.9.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",

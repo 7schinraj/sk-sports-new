@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { LIMITS, SIZES, SLEEVES } from "@/lib/constants";
 import { storageIdPattern } from "@/lib/storage/shared";
+import { toTitleCase } from "@/lib/text";
 
 // One schema for the browser form AND the server API, so the rules can never drift apart.
 // The database CHECK constraints enforce the same limits a third time.
+// Names may contain anything (emojis, symbols, Tamil); they are saved in Title Case.
 
 /** Keep digits only; drop a leading +91 / 91 / 0 so "+91 98765 43210" → "9876543210". */
 export function normalizeMobile(raw: string) {
@@ -33,12 +35,14 @@ export const teamSchema = z.object({
     .string()
     .trim()
     .min(LIMITS.teamName.min, "Enter your team name.")
-    .max(LIMITS.teamName.max, `Team name can be up to ${LIMITS.teamName.max} characters.`),
+    .max(LIMITS.teamName.max, `Team name can be up to ${LIMITS.teamName.max} characters.`)
+    .transform(toTitleCase),
   contact_name: z
     .string()
     .trim()
     .min(LIMITS.contactName.min, "Enter the contact person's name.")
-    .max(LIMITS.contactName.max, `Name can be up to ${LIMITS.contactName.max} characters.`),
+    .max(LIMITS.contactName.max, `Name can be up to ${LIMITS.contactName.max} characters.`)
+    .transform(toTitleCase),
   mobile: z
     .string()
     .transform(normalizeMobile)
@@ -53,7 +57,8 @@ export const memberSchema = z.object({
     .string()
     .trim()
     .min(LIMITS.memberName.min, "Enter a name.")
-    .max(LIMITS.memberName.max, `Name can be up to ${LIMITS.memberName.max} characters.`),
+    .max(LIMITS.memberName.max, `Name can be up to ${LIMITS.memberName.max} characters.`)
+    .transform(toTitleCase),
   jersey_number: z
     .string()
     .trim()

@@ -13,6 +13,7 @@ import {
   Phone,
   Plus,
   Printer,
+  Share2,
   Shirt,
   StickyNote,
   Trash2,
@@ -34,6 +35,7 @@ import { imageUrl, originalUrl } from "@/lib/storage/shared";
 import { cn, formatPhone } from "@/lib/utils";
 import { deleteOrder, setDesign, updateStatus, updateTeam } from "./actions";
 import { MemberSheet } from "./member-sheet";
+import { useSharePdf } from "./share-pdf";
 
 /* Status colours: 100 fill + 800 text + 200/300 border (Style Guide: Status pills) */
 const STATUS_META: Record<OrderStatus, { icon: ReactNode; trigger: string; iconColor: string }> = {
@@ -51,6 +53,7 @@ export function OrderEditor({ order, members }: { order: OrderRow; members: Orde
   const pdfHref = `/api/admin/orders/${order.id}/pdf`;
   const edited = new Date(order.updated_at).getTime() - new Date(order.created_at).getTime() > 60_000;
   const full = members.filter((m) => m.sleeve === "full").length;
+  const sharePdf = useSharePdf(order, members.length);
 
   return (
     <div className="gap-6 space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:space-y-0">
@@ -72,6 +75,7 @@ export function OrderEditor({ order, members }: { order: OrderRow; members: Orde
               trigger={<MoreHorizontal />}
               items={[
                 { label: "Edit team details", icon: <Pencil />, onSelect: () => setTeamOpen(true) },
+                { label: "Share PDF", icon: <Share2 />, onSelect: () => void sharePdf.share() },
                 { label: "Download PDF", icon: <Download />, onSelect: () => {}, href: `${pdfHref}?download=1` },
                 { label: "Print", icon: <Printer />, onSelect: () => {}, href: pdfHref, newTab: true },
                 "divider",
@@ -88,8 +92,21 @@ export function OrderEditor({ order, members }: { order: OrderRow; members: Orde
             <Stat label="Half hand" value={members.length - full} />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <a href={`${pdfHref}?download=1`} className="flex h-10 items-center justify-center gap-1.5 rounded-pill bg-primary text-footnote font-semibold text-on-primary shadow-sm active:scale-95">
+          <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-2">
+            <button
+              type="button"
+              onClick={() => void sharePdf.share()}
+              disabled={sharePdf.busy}
+              aria-busy={sharePdf.busy}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-pill bg-primary text-footnote font-semibold text-on-primary shadow-sm transition-transform active:scale-95 disabled:opacity-80"
+            >
+              {sharePdf.busy ? <Loader className="size-4 animate-spin" aria-hidden /> : <Share2 className="size-4" aria-hidden />}
+              {sharePdf.busy ? "Preparing…" : "Share"}
+            </button>
+            <a
+              href={`${pdfHref}?download=1`}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-pill border border-border bg-white text-footnote font-semibold text-text active:scale-95"
+            >
               <Download className="size-4" aria-hidden /> PDF
             </a>
             <a
