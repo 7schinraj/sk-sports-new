@@ -1,0 +1,341 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* ---------- Base ---------- */
+@layer base {
+  /* Hairlines everywhere default to color-border (Style Guide: Borders). */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Feel like an app on phones: no grey tap flash, no double-tap zoom delay,
+     no accidental text selection on controls, no sideways rubber-banding. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-x: none;
+  }
+  button,
+  a,
+  label,
+  [role="button"],
+  [role="radio"],
+  summary {
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"],
+  [role="radio"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  /* Visible keyboard focus (Style Guide fix #8): 2px primary-600 ring, 2px offset. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
+  }
+
+  /* Fields that get focused or scrolled to stay clear of the glass app bar and sticky bar. */
+  input,
+  textarea,
+  select,
+  [tabindex="-1"] {
+    scroll-margin-top: calc(var(--app-bar-h) + 24px);
+    scroll-margin-bottom: 140px;
+  }
+
+  /* No italics anywhere. */
+  em,
+  i {
+    font-style: normal;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/* ---------- Glass (chrome only: app bar, sticky bars, admin sidebar/header) ---------- */
+@utility glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border-color: var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Admin frosted panels over admin-canvas */
+@utility frost-panel {
+  background: var(--frost-panel);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+@utility frost-header {
+  background: var(--frost-header);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@utility frost-sidebar {
+  background: var(--frost-panel);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+@utility frost-modal {
+  background: var(--frost-modal);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+@utility scrim {
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* Solid fallbacks — always shipped. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .frost-panel,
+  .frost-header,
+  .frost-sidebar,
+  .frost-modal {
+    background: var(--glass-bg-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .frost-panel,
+  .frost-header,
+  .frost-sidebar,
+  .frost-modal {
+    background: var(--glass-bg-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Helpers (Style Guide fix #4) ---------- */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
+/* ---------- Sheet (native <dialog>) ---------- */
+dialog.sheet::backdrop {
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+dialog.sheet[open] {
+  animation: sheet-in 300ms var(--ease-apple);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (min-width: 640px) {
+  @keyframes sheet-in {
+    from {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+  }
+}
+/* Briefly highlight a member row that was just saved. */
+@keyframes row-flash {
+  from {
+    background: var(--color-primary-50);
+  }
+}
+.row-flash {
+  animation: row-flash 1.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet[open],
+  .row-flash {
+    animation: none;
+  }
+}
+
+/* ---------- Hero wave (the only ambient animation) ---------- */
+.wave-layer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  animation: wave-x var(--wave-speed, 24s) linear infinite;
+  will-change: transform;
+}
+.wave-bob {
+  animation: wave-bob var(--wave-bob, 9s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+.wave-back { opacity: var(--wave-opacity-back); }
+.wave-mid { opacity: var(--wave-opacity-mid); }
+.wave-front { opacity: var(--wave-opacity-front); }
+/* Mid layer flows the other way for depth */
+.wave-mid .wave-layer { animation-direction: reverse; }
+
+.wave-glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: wave-glow 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.wave-glow-a {
+  width: 420px;
+  height: 420px;
+  left: -140px;
+  top: -200px;
+  background: radial-gradient(closest-side, rgb(251 146 60 / 0.22), transparent);
+}
+.wave-glow-b {
+  width: 360px;
+  height: 360px;
+  right: -120px;
+  top: -150px;
+  background: radial-gradient(closest-side, rgb(253 186 116 / 0.28), transparent);
+  animation-duration: 24s;
+  animation-delay: -8s;
+}
+
+@keyframes wave-x {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes wave-bob {
+  from { transform: translate3d(0, 4px, 0); }
+  to { transform: translate3d(0, -6px, 0); }
+}
+@keyframes wave-glow {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(40px, 24px, 0) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-layer,
+  .wave-bob,
+  .wave-glow {
+    animation: none;
+  }
+}
+
+/* ---------- Page and step transitions (React <ViewTransition>) ----------
+   Forward = new step slides in from the right; back = from the left (like a native app).
+   Browsers without the View Transitions API just switch instantly. */
+::view-transition-group(root) {
+  animation-duration: 260ms;
+}
+::view-transition-old(.slide-out-left) {
+  animation:
+    160ms ease-in both vt-fade-out,
+    260ms cubic-bezier(0.4, 0, 0.2, 1) both vt-to-left;
+}
+::view-transition-new(.slide-in-right) {
+  animation:
+    220ms ease-out 80ms both vt-fade-in,
+    380ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-from-right;
+}
+::view-transition-old(.slide-out-right) {
+  animation:
+    160ms ease-in both vt-fade-out,
+    260ms cubic-bezier(0.4, 0, 0.2, 1) both vt-to-right;
+}
+::view-transition-new(.slide-in-left) {
+  animation:
+    220ms ease-out 80ms both vt-fade-in,
+    380ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-from-left;
+}
+::view-transition-new(.rise-in) {
+  animation:
+    240ms ease-out 60ms both vt-fade-in,
+    420ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-from-below;
+}
+::view-transition-group(.bar) {
+  animation-duration: 260ms;
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-from-right {
+  from { transform: translateX(48px); }
+}
+@keyframes vt-from-left {
+  from { transform: translateX(-48px); }
+}
+@keyframes vt-to-left {
+  to { transform: translateX(-32px); }
+}
+@keyframes vt-to-right {
+  to { transform: translateX(32px); }
+}
+@keyframes vt-from-below {
+  from { transform: translateY(24px); }
+}
+
+/* Content arriving in place (lists, cards) */
+.enter-up {
+  animation: enter-up 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes enter-up {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .enter-up {
+    animation: none;
+  }
+}
+
+/* Dropdown panel enter (Style Guide: fade-in zoom-in-95, dur-dropdown) */
+.dropdown-in {
+  animation: dropdown-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: top;
+}
+@keyframes dropdown-in {
+  from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-in { animation: none; }
+}

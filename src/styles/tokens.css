@@ -1,0 +1,192 @@
+/*
+ * SK SPORTS design tokens.
+ * Source: docs/STYLE_GUIDE.md + Selvam Tex tokens.json / tokens.css — values unchanged
+ * (orange on white, minimal glass). Only the brand name and logo differ.
+ *
+ * Everything inside @theme becomes both a CSS variable (same name as the Style Guide
+ * token) and a Tailwind utility, so `bg-primary`, `text-primary-700`, `border-border/60`
+ * and `shadow-glass` all work. Opacity modifiers compile in Tailwind 4 (Style Guide fix #3).
+ */
+
+@theme {
+  /* Reset Tailwind's default palette so only Style Guide colours exist. */
+  --color-*: initial;
+
+  /* ---------- Brand: orange ---------- */
+  --color-primary-50: #fff7ed;
+  --color-primary-100: #ffedd5;
+  --color-primary-200: #fed7aa;
+  --color-primary-300: #fdba74;
+  --color-primary-400: #fb923c;
+  --color-primary-500: #f97316;
+  --color-primary-600: #ea580c; /* buttons, active states */
+  --color-primary-700: #c2410c; /* orange TEXT on white (5.2:1) */
+  --color-primary: #ea580c; /* = primary-600 */
+  --color-primary-hover: #c2410c; /* = primary-700 */
+  --color-on-primary: #ffffff;
+
+  /* ---------- Neutrals ---------- */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: #ffffff; /* page background: always pure white */
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f5f7;
+  --color-border: #e5e5ea;
+  --color-text: #1d1d1f;
+  --color-text-muted: #6e6e73;
+  --color-text-subtle: #86868b; /* 3.6:1 — never for information the user needs */
+  --color-admin-canvas: #fbfbfc; /* admin only */
+
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-300: #d4d4d4;
+
+  /* ---------- Status ---------- */
+  --color-success: #1f9d55;
+  --color-warning: #b54708;
+  --color-danger: #d92d20;
+
+  /* Status ramps (Style Guide fix #6: moved into tokens, exact hex) */
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-800: #92400e;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+
+  /* ---------- Typography: system font stack only, no font files ---------- */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter",
+    system-ui, "Segoe UI", Roboto, "Noto Sans Tamil", "Helvetica Neue", Arial,
+    sans-serif;
+
+  /* Named sizes from the Style Guide type scale (all line-height 1.5 unless noted). */
+  --text-nano: 10px;
+  --text-nano--line-height: 1.25;
+  --text-micro: 11px; /* badges, status pills, bar labels */
+  --text-micro--line-height: 1.5;
+  --text-caption: 12px; /* meta, helper, inline errors */
+  --text-caption--line-height: 1.5;
+  --text-footnote: 13px; /* secondary copy (muted), labels at 500 */
+  --text-footnote--line-height: 1.5;
+  --text-label: 14px; /* chips, size selectors, buttons */
+  --text-label--line-height: 1.5;
+  --text-body: 15px; /* main reading size */
+  --text-body--line-height: 1.5;
+  --text-input: 16px; /* typed text on mobile — never smaller */
+  --text-input--line-height: 1.5;
+  --text-wordmark: 17px;
+  --text-wordmark--line-height: 1.5;
+  --text-title-sm: 18px;
+  --text-title-sm--line-height: 1.5;
+  --text-sheet-title: 19px;
+  --text-sheet-title--line-height: 1.5;
+  --text-bar-value: 20px;
+  --text-bar-value--line-height: 1.5;
+  --text-page-title: 22px;
+  --text-page-title--line-height: 1.375;
+  --text-hero-title: 26px;
+  --text-hero-title--line-height: 1.25;
+
+  --tracking-tight: -0.025em; /* titles */
+  --tracking-wide: 0.05em; /* uppercase admin table headers only */
+
+  /* ---------- Radius ----------
+   * Semantic names (Style Guide fix #1): controls & tags are pills, content cards 28px,
+   * sheets & section cards 16px, thumbnails 20px. The original Tailwind names keep their
+   * Style Guide values so copied recipes still render the same. */
+  --radius-pill: 999px;
+  --radius-card: 14px; /* cards, boxes, tables (user: small radius; only controls are pills) */
+  --radius-sheet: 12px;
+  --radius-thumb: 12px;
+  --radius-tag: 14px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-2xl: 16px;
+
+  /* ---------- Shadows ---------- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03); /* Style Guide fix #2 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --shadow-glass: 0 8px 32px rgba(194, 65, 12, 0.1); /* brand-tinted, from primary-700 */
+  --shadow-primary: 0 6px 18px rgba(234, 88, 12, 0.28); /* full-width orange buttons only */
+  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.12);
+  --shadow-sidebar: 4px 0 24px rgba(0, 0, 0, 0.02);
+
+  /* ---------- Containers ---------- */
+  --container-content: 576px;
+  --container-catalog: 1024px;
+  --container-admin: 1280px;
+  --container-sheet: 448px;
+  --container-modal: 672px;
+
+  /* ---------- Motion ---------- */
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Tokens that are not Tailwind utilities: glass, layout, z-index, motion. */
+:root {
+  color-scheme: light;
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-solid: rgba(255, 255, 255, 0.96); /* fallback when blur is unsupported */
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-blur: 20px;
+  --glass-saturate: 180%;
+
+  --frost-panel: rgba(255, 255, 255, 0.8);
+  --frost-header: rgba(255, 255, 255, 0.75);
+  --frost-modal: rgba(255, 255, 255, 0.95);
+  --modal-border: rgba(255, 255, 255, 0.6);
+  --scrim: rgba(0, 0, 0, 0.4);
+
+  --app-bar-h: 52px;
+  --bottom-nav-h: 64px;
+  --admin-header-h: 64px;
+  --sidebar-w: 256px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --page-gutter: 16px;
+
+  --z-sticky: 20;
+  --z-nav: 30;
+  --z-sheet: 40;
+  --z-toast: 50;
+
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 400ms;
+
+  --wave-opacity-back: 0.55;
+  --wave-opacity-mid: 0.7;
+  --wave-opacity-front: 0.85;
+  --opacity-disabled: 0.5;
+}
